@@ -1,5 +1,7 @@
 ---
+import "@fontsource-variable/geist";
 import "../styles/global.css";
+import Navigation from "../components/Navigation.astro";
 import "../styles/legal-footer.css";
 import Footer from "../components/Footer.astro";
 import Analytics from "../components/Analytics.astro";
@@ -18,26 +20,20 @@ const { title = "BetterView — Triez à la vitesse du regard.", draft = false }
       content="Une visionneuse RAW pour Mac. Parcourez, comparez et triez vos photos sans attendre."
     />
     <title>{title}</title>
+    <meta name="theme-color" content="#0c0f13" />
+    <meta property="og:title" content={title} />
+    <meta
+      property="og:image"
+      content={new URL(base + "images/fox.webp", Astro.site).href}
+    />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
     <Analytics />
     {draft && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href={`${base}images/icon.png`} />
   </head>
   <body>
-    <nav class="nav">
-      <a class="brand" href={base}>
-        BetterView
-      </a>
-      <div>
-        <a href={`${base}#essayer`}>Essayer</a>
-        <a
-          href="https://github.com/rocktane/BetterView"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub ↗
-        </a>
-      </div>
-    </nav>
+    <Navigation />
     <slot />
     <Footer />
   </body>

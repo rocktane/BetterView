@@ -1,8 +1,8 @@
 .site-footer {
-  max-width: 1180px;
+  width: var(--page);
   margin: 64px auto 0;
-  padding: 28px 32px 36px;
-  border-top: 1px solid #c9d9e9;
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -11,7 +11,7 @@
   font-size: 13px;
 }
 .footer-about .brand {
-  color: #172b46;
+  color: white;
 }
 .footer-about p {
   margin: 8px 0 0;
@@ -39,6 +39,7 @@
 .legal-page h1 {
   font-size: clamp(32px, 6vw, 48px);
   letter-spacing: -0.04em;
+  line-height: 1.08;
   margin-top: 28px;
 }
 .legal-page h2 {
@@ -61,10 +62,10 @@
 }
 .legal-details div {
   padding: 12px 0;
-  border-bottom: 1px solid #c9d9e9;
+  border-bottom: 1px solid var(--line);
 }
 .legal-details dt {
-  color: #172b46;
+  color: white;
   font-weight: 600;
 }
 .legal-details dd {
@@ -74,7 +75,7 @@
 @media (max-width: 650px) {
   .site-footer {
     flex-direction: column;
-    padding: 24px 20px;
+    padding: 24px 0;
     margin-top: 40px;
   }
   .site-footer nav {

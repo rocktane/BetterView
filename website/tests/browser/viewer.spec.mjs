@@ -455,3 +455,29 @@ test("keycaps animate on initial document keydown without clicking the viewer", 
   await page.keyboard.up("z");
   await expect(key).not.toHaveClass(/is-held/);
 });
+
+test("visible demo controls restore, reset and toggle fullscreen", async ({
+  page,
+}) => {
+  await open(page);
+  await action(page, "delete").click();
+  await expect(thumbs(page)).toHaveCount(7);
+  await action(page, "history").click();
+  const history = page.getByRole("dialog", {
+    name: "Historique des suppressions",
+  });
+  await history.getByRole("button", { name: "Restaurer" }).click();
+  await expect(thumbs(page)).toHaveCount(8);
+  await history.getByRole("button", { name: "Fermer" }).click();
+  await action(page, "delete").click();
+  await action(page, "zoom").click();
+  await action(page, "reset").click();
+  await expect(action(page, "undo")).toBeDisabled();
+  await expect(action(page, "zoom")).toHaveAttribute("aria-pressed", "false");
+  await expect(thumbs(page)).toHaveCount(8);
+  const fullscreen = action(page, "fullscreen");
+  await fullscreen.click();
+  await expect(fullscreen).toHaveAttribute("aria-pressed", "true");
+  await fullscreen.click();
+  await expect(fullscreen).toHaveAttribute("aria-pressed", "false");
+});

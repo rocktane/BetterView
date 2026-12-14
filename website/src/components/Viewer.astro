@@ -1,4 +1,5 @@
 ---
+import Icon from "./Icon.astro";
 const {
   interactive = false,
   comparison = false,
@@ -34,15 +35,15 @@ const historyTitleId = `history-title-${crypto.randomUUID()}`;
   <div class="stage" data-stage>
     <img
       class="fallback-photo"
-      src={`${base}images/mountain-preview.webp`}
+      src={`${base}images/coast-preview.webp`}
       srcset={[320, 640, 960, 1400]
-        .map((width) => `${base}images/mountain-${width}.webp ${width}w`)
+        .map((width) => `${base}images/coast-${width}.webp ${width}w`)
         .join(", ")}
       sizes="(max-width: 650px) calc(100vw - 32px), 1000px"
       loading="lazy"
-      alt="Vallée alpine"
+      alt="Côte au coucher du soleil"
       width="1400"
-      height="933"
+      height="907"
     />
   </div>
   <p class="demo-note" data-fallback-note>
@@ -84,6 +85,22 @@ const historyTitleId = `history-title-${crypto.randomUUID()}`;
       <button data-action="undo">
         <kbd data-key="meta">⌘</kbd>
         <kbd data-key="z">Z</kbd> Annuler
+      </button>
+    </div>
+  )}
+  {interactive && !controls && (
+    <div class="demo-tools">
+      <button data-action="history">
+        <Icon name="history" size={16} />
+        Historique
+      </button>
+      <button data-action="reset">
+        <Icon name="reset" size={16} />
+        Recommencer
+      </button>
+      <button data-action="fullscreen" hidden>
+        <Icon name="expand" size={16} />
+        Plein écran
       </button>
     </div>
   )}
