@@ -51,7 +51,8 @@ fi
 # generate_appcast can warn and continue on signing errors: never publish an unsigned enclosure.
 swift scripts/verify-release.swift "$output/appcast.xml" "$archive" "$plist"
 # Built after the appcast so generate_appcast never lists the disk image as an update.
+# It runs third-party Python, so the signing key is withheld from it.
 # Its name has no version so the website can link releases/latest/download/BetterView.dmg.
-scripts/make-dmg.sh "$app" "$output/BetterView.dmg"
+env -u SPARKLE_PRIVATE_KEY scripts/make-dmg.sh "$app" "$output/BetterView.dmg"
 (cd "$output" && shasum -a 256 "BetterView-$version.zip" BetterView.dmg > SHA256SUMS.txt)
 echo "Release ready: $output"
