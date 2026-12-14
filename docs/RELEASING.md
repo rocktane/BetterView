@@ -12,7 +12,7 @@ L'app consulte :
 https://github.com/rocktane/BetterView/releases/latest/download/appcast.xml
 ```
 
-Chaque release stable héberge son ZIP, son `appcast.xml` signé au niveau de l'archive et `SHA256SUMS.txt`. Le flux ne contient que cette version : les utilisateurs peuvent passer directement de n'importe quelle ancienne version à la dernière. Aucun serveur ni GitHub Pages n'est nécessaire. Avant la première publication, l'URL du flux renvoie 404 ; la vérification manuelle affiche donc une erreur.
+Chaque release stable héberge son ZIP, `BetterView.dmg` pour les premières installations, son `appcast.xml` signé au niveau de l'archive et `SHA256SUMS.txt`. Le flux ne contient que cette version : les utilisateurs peuvent passer directement de n'importe quelle ancienne version à la dernière. Aucun serveur ni GitHub Pages n'est nécessaire. Avant la première publication, l'URL du flux renvoie 404 ; la vérification manuelle affiche donc une erreur.
 
 ## Publier une version
 
@@ -25,7 +25,7 @@ Chaque release stable héberge son ZIP, son `appcast.xml` signé au niveau de l'
    git push origin v1.0.1
    ```
 
-Le workflow `.github/workflows/release.yml` exécute les tests, construit le ZIP universel, génère l'appcast, vérifie cryptographiquement la signature avec la clé publique embarquée et publie la release avec des notes générées par GitHub. Il refuse un tag qui ne correspond pas aux deux versions du bundle ou une release qui existe déjà.
+Le workflow `.github/workflows/release.yml` exécute les tests, construit le ZIP universel, génère l'appcast, crée le DMG, vérifie cryptographiquement la signature avec la clé publique embarquée et publie la release avec des notes générées par GitHub. Il refuse un tag qui ne correspond pas aux deux versions du bundle ou une release qui existe déjà.
 
 Pour reprendre un échec avant publication, relancer le workflow pour le même tag, ou utiliser **Actions > Release > Run workflow** et renseigner ce tag existant. Ne pas déplacer un tag public ou remplacer ses archives. Si le code doit changer, publier une nouvelle version.
 
@@ -38,6 +38,12 @@ scripts/release.sh v1.0.0
 ```
 
 Les deux versions de `project.yml` doivent correspondre au tag demandé. Les fichiers sont placés dans `build/release/v1.0.0/`. Le script refuse de remplacer un dossier de sortie existant. Il ne crée ni tag ni release et ne modifie pas `/Applications`.
+
+## DMG
+
+`scripts/make-dmg.sh` emballe l'app dans `BetterView.dmg` avec [dmgbuild](https://dmgbuild.readthedocs.io), installé à une version fixe dans `build/dmg/venv`. dmgbuild écrit lui-même la mise en page de la fenêtre Finder, sans piloter le Finder, ce qui fonctionne aussi sur le runner CI. La fenêtre, la position des icônes et le lien vers `/Applications` sont dans `Resources/DMG/settings.py` ; le fond est `Resources/DMG/background.svg`, rendu en `background.png` et `background@2x.png`. Si les positions changent, modifier le SVG et les PNG en même temps.
+
+Le DMG porte un nom sans version pour que le site puisse pointer vers `https://github.com/rocktane/BetterView/releases/latest/download/BetterView.dmg`. Il n'est pas référencé par l'appcast : Sparkle et Homebrew utilisent le ZIP.
 
 ## Clé Sparkle
 

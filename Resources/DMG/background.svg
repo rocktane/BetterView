@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="420" viewBox="0 0 660 420">
+  <title>Installation de BetterView</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#eaf2fa"/>
+      <stop offset=".62" stop-color="#f6f9ff"/>
+      <stop offset=".88" stop-color="#ffe2bd"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#ffe4c2"/>
+      <stop offset="1" stop-color="#94b7eb"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#4363c9"/>
+      <stop offset="1" stop-color="#22357f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="660" height="420" fill="url(#sky)"/>
+  <g font-family="Avenir Next, Avenir, sans-serif" text-anchor="middle">
+    <text x="330" y="71" font-size="38" font-weight="600" letter-spacing="-2" fill="#172b46">Place aux photos.</text>
+    <text x="330" y="103" font-size="16" font-weight="500" fill="#435b78">Glissez BetterView dans le dossier Applications.</text>
+  </g>
+  <path d="M272 204 C292 184 332 178 338 198 C344 219 313 222 318 202 C322 185 356 180 388 202
+           M378 182 Q382 193 388 202 L365 205"
+        fill="none" stroke="#2057d4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Le paysage reste sous les libellés du Finder. -->
+  <circle cx="330" cy="352" r="26" fill="#ffb452"/>
+  <path fill="#b9c9ed" d="M0 370V307L66 338L130 314L172 335L193 329L262 355L296 346L348 361L402 340L426 345L509 312L584 337L660 292V370Z"/>
+  <path fill="#829fe0" d="M0 370V320L78 349L107 342L178 359L226 344L312 365L365 367L447 345L467 350L569 306L660 347V370Z"/>
+  <path fill="url(#ridge)" d="M0 370V282L106 347L131 341L211 362L252 356L300 370ZM380 370L504 348L538 351L610 319L660 335V370Z"/>
+  <path fill="url(#lake)" d="M0 370H660V420H0Z"/>
+  <path fill="#fff3d4" d="M287 371H373L319 374L355 376L299 378L339 375ZM311 382L351 381L343 383ZM322 388H344L318 390Z"/>
+  <path fill="#1e3a8a" d="M0 326L57 350L79 349L148 367L208 374L0 376ZM660 310L584 355L545 359L491 373L660 375Z"/>
+  <path fill="#102453" d="M0 357L77 377L168 386L0 391ZM660 350L601 370L559 377L442 391L660 397Z"/>
+</svg>

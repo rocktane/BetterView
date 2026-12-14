@@ -1,5 +1,6 @@
 #!/bin/bash
-# Build a universal app and authenticate its update archive with Sparkle (no Apple certificate).
+# Build a universal app, authenticate its update archive with Sparkle (no Apple certificate)
+# and package the same app as a disk image for first installs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -49,5 +50,8 @@ else
 fi
 # generate_appcast can warn and continue on signing errors: never publish an unsigned enclosure.
 swift scripts/verify-release.swift "$output/appcast.xml" "$archive" "$plist"
-(cd "$output" && shasum -a 256 "BetterView-$version.zip" > SHA256SUMS.txt)
+# Built after the appcast so generate_appcast never lists the disk image as an update.
+# Its name has no version so the website can link releases/latest/download/BetterView.dmg.
+scripts/make-dmg.sh "$app" "$output/BetterView.dmg"
+(cd "$output" && shasum -a 256 "BetterView-$version.zip" BetterView.dmg > SHA256SUMS.txt)
 echo "Release ready: $output"

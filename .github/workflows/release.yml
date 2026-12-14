@@ -76,7 +76,7 @@ jobs:
         with:
           name: test-results
           path: build/Tests.xcresult
-      - name: Package and sign Sparkle update
+      - name: Package disk image and sign Sparkle update
         env:
           SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
           RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
@@ -92,5 +92,6 @@ jobs:
           gh release create "$RELEASE_TAG" \
             --verify-tag --title "BetterView ${RELEASE_TAG#v}" --generate-notes \
             "build/release/$RELEASE_TAG/BetterView-${RELEASE_TAG#v}.zip" \
+            "build/release/$RELEASE_TAG/BetterView.dmg" \
             "build/release/$RELEASE_TAG/appcast.xml" \
             "build/release/$RELEASE_TAG/SHA256SUMS.txt"
