@@ -1,0 +1,807 @@
+---
+import Download from "./Download.astro";
+import Icon from "./Icon.astro";
+
+const base = import.meta.env.BASE_URL + "images/";
+const shots = [
+  {
+    key: "portrait-2",
+    alt: "Nuages sur les sommets des Dolomites",
+    settings: "24 mm   ƒ/8   1/500 s   ISO 100",
+  },
+  {
+    key: "coast",
+    alt: "Vagues au coucher du soleil",
+    settings: "35 mm   ƒ/5.6   1/250 s   ISO 200",
+  },
+  {
+    key: "portrait-4",
+    alt: "Route de montagne dans la brume",
+    settings: "70 mm   ƒ/4   1/320 s   ISO 640",
+  },
+  {
+    key: "fox",
+    alt: "Renard roux sous la neige",
+    settings: "400 mm   ƒ/2.8   1/1600 s   ISO 800",
+  },
+  {
+    key: "lake",
+    alt: "Refuge au bord d’un lac alpin",
+    settings: "24 mm   ƒ/8   1/125 s   ISO 200",
+  },
+  {
+    key: "mountain",
+    alt: "Vallée entre deux massifs",
+    settings: "28 mm   ƒ/11   1/400 s   ISO 100",
+  },
+  {
+    key: "forest",
+    alt: "Lumière du matin dans la forêt",
+    settings: "50 mm   ƒ/2   1/200 s   ISO 400",
+  },
+];
+const first = shots.findIndex((shot) => shot.key === "fox");
+const number = (value: number) => String(value).padStart(2, "0");
+---
+
+<header class="hero">
+  <div class="scene">
+    <img
+      class="cover"
+      src={base + "fox.webp"}
+      srcset={base + "fox-960.webp 960w, " + base + "fox.webp 1672w"}
+      sizes="(max-width: 760px) 165vw, 100vw"
+      fetchpriority="high"
+      alt={shots[first].alt}
+    />
+    <span class="reticle" aria-hidden="true" hidden></span>
+  </div>
+  <div class="intro">
+    <h1>
+      Le tri photo,
+      <br />à pleine vitesse.
+    </h1>
+    <p>
+      Parcourez, comparez et triez vos RAW sur Mac. <br />
+      Sans import, sans catalogue.
+    </p>
+    <div class="actions">
+      <Download />
+      <a class="pill trial" href="#essayer">
+        <Icon name="play" size={18} />
+        Essayer la démo
+      </a>
+    </div>
+    <small>
+      Gratuit et open source <span>·</span> macOS 14 et plus
+    </small>
+  </div>
+  <div class="gallery" role="group" aria-label="Galerie photo" inert>
+    <div
+      class="metadata"
+      title="Nom de fichier et réglages illustratifs"
+      aria-live="polite"
+      aria-atomic="true"
+    >
+      <div>
+        <Icon name="camera" size={18} />
+        <span data-file>DSC_0484.ARW</span>
+      </div>
+      <span data-settings>{shots[first].settings}</span>
+    </div>
+    <div class="reel">
+      <button class="round" data-step="-1" aria-label="Image précédente">
+        <Icon name="left" />
+      </button>
+      <div class="frames">
+        {shots.map((shot, i) => (
+          <button
+            data-src={base + shot.key + (i === first ? ".webp" : "-1400.webp")}
+            data-settings={shot.settings}
+            data-file={"DSC_048" + (i + 1) + ".ARW"}
+            aria-pressed={i === first}
+            aria-label={shot.alt}
+          >
+            <img
+              src={base + shot.key + "-thumb.webp"}
+              alt=""
+              width="90"
+              height="62"
+            />
+          </button>
+        ))}
+      </div>
+      <button class="round" data-step="1" aria-label="Image suivante">
+        <Icon name="right" />
+      </button>
+    </div>
+    <div class="count">
+      <span>
+        <strong>{number(first + 1)}</strong> / {number(shots.length)}
+      </span>
+      <button class="round" data-expand aria-label="Agrandir la photo">
+        <Icon name="expand" />
+      </button>
+    </div>
+  </div>
+  <dialog class="lightbox" aria-label="Photo agrandie">
+    <button class="round" data-dismiss aria-label="Fermer la galerie" autofocus>
+      <Icon name="close" />
+    </button>
+    <button class="round" data-step="-1" aria-label="Image précédente">
+      <Icon name="left" />
+    </button>
+    <div class="enlarged"></div>
+    <p aria-live="polite"></p>
+    <button class="round" data-step="1" aria-label="Image suivante">
+      <Icon name="right" />
+    </button>
+  </dialog>
+</header>
+<script>
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const gallery = hero.querySelector<HTMLElement>(".gallery")!;
+  const scene = hero.querySelector<HTMLElement>(".scene")!;
+  const cover = scene.querySelector<HTMLImageElement>(".cover")!;
+  const reticle = scene.querySelector<HTMLElement>(".reticle")!;
+  const dialog = hero.querySelector("dialog")!;
+  const enlarged = dialog.querySelector<HTMLElement>(".enlarged")!;
+  const frames = Array.from(
+    gallery.querySelectorAll<HTMLButtonElement>(".frames button"),
+  );
+  const first = frames.findIndex(
+    (button) => button.getAttribute("aria-pressed") === "true",
+  );
+  const wrap = (index: number) => (index + frames.length) % frames.length;
+  // Keep the decoded nodes themselves. A second src assignment can cause
+  // another request, especially on the no-store preview site.
+  const images = frames.map((frame, index) => {
+    if (index === first) return cover;
+    const image = new Image();
+    image.className = "cover";
+    image.dataset.alternate = "";
+    image.alt = frame.getAttribute("aria-label")!;
+    image.fetchPriority = "low";
+    return image;
+  });
+  let current = first;
+  let requested = first;
+  let finishFade: (() => void) | undefined;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  async function prepare(index: number) {
+    const image = images[index];
+    if (!image.src) image.src = frames[index].dataset.src!;
+    try {
+      await image.decode();
+      return true;
+    } catch {
+      // Allow the next click to retry after a network failure.
+      if (!image.naturalWidth && image.complete && index !== first)
+        image.removeAttribute("src");
+      return false;
+    }
+  }
+
+  gallery.inert = false;
+  prepare(first).then((ready) => {
+    if (ready && current === first && !finishFade) reticle.hidden = false;
+  });
+  // Only fetch the two neighbors until the visitor starts browsing.
+  void prepare(wrap(first - 1));
+  void prepare(wrap(first + 1));
+
+  async function show(index: number) {
+    const next = wrap(index);
+    requested = next;
+    if (next === current) return;
+    images[next].fetchPriority = "high";
+    const ready = await prepare(next);
+    if (next !== requested || next === current) return;
+    if (!ready) {
+      requested = current;
+      return;
+    }
+
+    const outgoing = images[current];
+    const incoming = images[next];
+    const frame = frames[next];
+    finishFade?.();
+    outgoing.before(incoming);
+    current = next;
+    hero.classList.toggle("alternate", current !== first);
+    reticle.hidden = true;
+    if (!reducedMotion.matches) {
+      // Fade the previous photo over the decoded one, never through black.
+      outgoing.classList.replace("cover", "outgoing");
+      outgoing.setAttribute("aria-hidden", "true");
+      const fade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 150,
+        easing: "ease-out",
+        fill: "forwards",
+      });
+      finishFade = () => {
+        fade.onfinish = null;
+        fade.cancel();
+        outgoing.remove();
+        outgoing.classList.replace("outgoing", "cover");
+        outgoing.removeAttribute("aria-hidden");
+        reticle.hidden = current !== first;
+        finishFade = undefined;
+      };
+      fade.onfinish = finishFade;
+    } else {
+      outgoing.remove();
+      reticle.hidden = current !== first;
+    }
+    frames.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button === frame)),
+    );
+    gallery.querySelector("[data-file]")!.textContent = frame.dataset.file!;
+    gallery.querySelector("[data-settings]")!.textContent =
+      frame.dataset.settings!;
+    gallery.querySelector("strong")!.textContent = String(current + 1).padStart(
+      2,
+      "0",
+    );
+    if (dialog.open) syncCaption();
+    images.forEach((image, index) => {
+      if (!image.src) void prepare(index);
+    });
+  }
+  function syncCaption() {
+    dialog.querySelector("p")!.textContent =
+      current === first
+        ? "Renard roux sous la neige · Illustration générée par IA"
+        : images[current].alt;
+  }
+  frames.forEach((frame, index) => {
+    frame.addEventListener("pointerenter", () => prepare(index));
+    frame.addEventListener("focus", () => prepare(index));
+    frame.addEventListener("click", () => show(index));
+  });
+  hero
+    .querySelectorAll<HTMLButtonElement>("[data-step]")
+    .forEach((button) =>
+      button.addEventListener("click", () =>
+        show(requested + Number(button.dataset.step)),
+      ),
+    );
+  gallery.querySelector("[data-expand]")!.addEventListener("click", () => {
+    finishFade?.();
+    enlarged.append(images[current]);
+    syncCaption();
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    finishFade?.();
+    scene.prepend(images[current]);
+  });
+  dialog
+    .querySelector("[data-dismiss]")!
+    .addEventListener("click", () => dialog.close());
+  // Leave vertical scrolling and pinch zoom to the browser.
+  let start: Touch | undefined;
+  hero.addEventListener(
+    "touchstart",
+    (event) => {
+      start =
+        event.touches.length === 1 &&
+        !(event.target as Element).closest("a, button")
+          ? event.touches[0]
+          : undefined;
+    },
+    { passive: true },
+  );
+  hero.addEventListener("touchend", (event) => {
+    if (!start) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2))
+      show(requested + (dx < 0 ? 1 : -1));
+    start = undefined;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (
+      event.altKey ||
+      event.shiftKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      !["ArrowLeft", "ArrowRight"].includes(event.key)
+    )
+      return;
+    if (!dialog.open) {
+      if (hero.getBoundingClientRect().bottom < innerHeight * 0.6) return;
+      if (
+        document.activeElement !== document.body &&
+        !gallery.contains(document.activeElement)
+      )
+        return;
+    }
+    event.preventDefault();
+    show(requested + (event.key === "ArrowRight" ? 1 : -1));
+  });
+</script>
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(-1 * var(--nav-height));
+    padding: var(--nav-height) 0 clamp(32px, 5.6svh, 72px);
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: clamp(690px, 100svh, 1120px);
+    background: var(--ground);
+  }
+  .scene,
+  .scene::before,
+  .scene::after,
+  .scene :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .scene {
+    z-index: -1;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      black 68%,
+      rgb(0 0 0 / 90%) 78%,
+      rgb(0 0 0 / 22%) 94%,
+      transparent
+    );
+  }
+  .scene :global(img) {
+    object-fit: cover;
+    object-position: 74.2% 44.6%;
+  }
+  .scene::after {
+    content: "";
+    background:
+      linear-gradient(
+        180deg,
+        #04090f66,
+        transparent 23%,
+        transparent 68%,
+        #04080eb8 100%
+      ),
+      linear-gradient(90deg, #05090d57, transparent 68%);
+  }
+  .scene :global(img[data-alternate]) {
+    object-position: center;
+  }
+  .scene::before {
+    content: "";
+    z-index: 1;
+    background:
+      linear-gradient(#0005, transparent 30%, transparent 60%, #0004),
+      linear-gradient(90deg, #05090dc9, #05090d80 46%, transparent 80%);
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+  }
+  .alternate .scene::before {
+    opacity: 1;
+  }
+  .reticle {
+    position: absolute;
+    left: 74.2%;
+    top: 44.6%;
+    transform: translate(-50%, -50%);
+    width: clamp(60px, 6.6vw, 120px);
+    aspect-ratio: 1;
+    border: 2px solid #fffc;
+    border-radius: 8px;
+    mask:
+      linear-gradient(to right, black 24%, transparent 24% 76%, black 76%),
+      linear-gradient(black 24%, transparent 24% 76%, black 76%);
+    mask-composite: intersect;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reticle {
+      animation: focus-in 95ms ease-out;
+    }
+    @keyframes focus-in {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  .intro,
+  .gallery {
+    width: var(--page);
+    margin-inline: auto;
+  }
+  .intro {
+    align-self: center;
+    padding: 60px 0 84px;
+  }
+  h1 {
+    font-weight: 570;
+    letter-spacing: -0.052em;
+    font-size: clamp(52px, 6.15vw, 108px);
+    line-height: 1.02;
+    margin: 0;
+  }
+  .intro p {
+    margin: 26px 0 32px;
+    font-size: clamp(17px, 1.45vw, 23px);
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    color: #ffffffda;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .trial,
+  .round {
+    color: white;
+    background: #ffffff0d;
+    backdrop-filter: blur(16px);
+    border: 1px solid #ffffff50;
+  }
+  .trial:hover,
+  .round:hover {
+    background: #ffffff29;
+  }
+  small {
+    display: block;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #ffffffb5;
+  }
+  small span {
+    margin-inline: 5px;
+  }
+  .gallery[inert] {
+    visibility: hidden;
+  }
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+  }
+  .metadata {
+    font-size: 13px;
+    color: #ffffffc2;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .metadata div {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 550;
+    margin-bottom: 8px;
+    color: white;
+  }
+  .count,
+  .reel,
+  .frames {
+    display: flex;
+    align-items: center;
+  }
+  .reel {
+    gap: 16px;
+  }
+  .count {
+    justify-content: end;
+    gap: 22px;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: #ffffffa8;
+    font-variant-numeric: tabular-nums;
+  }
+  .count strong {
+    color: white;
+    font-weight: 550;
+    margin-right: 3px;
+  }
+  .round {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    padding: 0;
+  }
+  .frames {
+    padding: 9px;
+    gap: 7px;
+    border-radius: 18px;
+    background: #171b20a8;
+    border: 1px solid #ffffff38;
+    backdrop-filter: blur(24px);
+    box-shadow: 0 6px 24px #0002;
+  }
+  .frames button {
+    position: relative;
+    width: clamp(60px, 5.55vw, 100px);
+    padding: 0;
+    border: none;
+    aspect-ratio: 1.33;
+    border-radius: 9px;
+    background: #13171a;
+  }
+  .frames img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+    position: absolute;
+    inset: 0;
+  }
+  .frames button:hover img {
+    filter: brightness(1.2);
+  }
+  .frames [aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .frames button:focus-visible {
+    box-shadow: 0 0 0 5px white;
+  }
+  .lightbox {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    max-width: none;
+    max-height: none;
+    width: 100%;
+    height: 100%;
+    background: #07090b;
+    color: white;
+  }
+  .lightbox[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .enlarged {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .enlarged :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .lightbox p {
+    position: absolute;
+    bottom: 20px;
+    max-width: 90%;
+    text-align: center;
+    margin: 0;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: #090a0ccc;
+    font-size: 13px;
+  }
+  .lightbox button {
+    position: absolute;
+    z-index: 1;
+    background: #111b;
+    right: 20px;
+  }
+  .lightbox button:hover {
+    background: #333;
+  }
+  [data-dismiss] {
+    top: 20px;
+  }
+  .lightbox [data-step="-1"] {
+    left: 20px;
+  }
+  @media (max-width: 1210px) {
+    .reel {
+      justify-self: center;
+      gap: 10px;
+    }
+    .frames button {
+      width: 5.1vw;
+    }
+    .count {
+      gap: 12px;
+    }
+    .metadata {
+      font-size: 11px;
+      letter-spacing: -0.02em;
+    }
+  }
+  @media (max-width: 1020px) {
+    .gallery {
+      grid-template-columns: 1fr auto;
+      row-gap: 16px;
+    }
+    .reel {
+      grid-area: 2/1/3/3;
+    }
+    .frames button {
+      width: 8vw;
+    }
+    .metadata {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .metadata div {
+      margin: 0;
+    }
+    .intro {
+      padding-bottom: 50px;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1020px) and (min-aspect-ratio: 1/1) {
+    .scene::after {
+      background:
+        linear-gradient(90deg, #05090d88, transparent 72%),
+        linear-gradient(0deg, #06090ec9, transparent 40%);
+    }
+    .actions :global(.pill) {
+      padding-inline: 16px;
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 1/1) and (max-width: 1100px) {
+    .hero {
+      min-height: min(100svh, 960px);
+      padding: 0 0 28px;
+    }
+    .scene {
+      mask-image: none;
+      height: clamp(350px, 59svh, 740px);
+    }
+    .scene :global(img:not([data-alternate])) {
+      width: 155%;
+      left: -55%;
+    }
+    .reticle {
+      left: 60%;
+      width: 52px;
+    }
+    .scene::before {
+      content: none;
+    }
+    .scene::after {
+      background: linear-gradient(
+        #03070abf,
+        transparent 33%,
+        transparent 54%,
+        var(--ground) 100%
+      );
+    }
+    .intro {
+      padding: clamp(266px, 45svh, 586px) 0 24px;
+      align-self: start;
+    }
+    h1 {
+      font-size: clamp(38px, 11.8vw, 72px);
+    }
+    .intro p {
+      font-size: clamp(15px, 3.8vw, 18px);
+      margin: 18px 0 22px;
+      max-width: 32ch;
+    }
+    .intro p br {
+      display: none;
+    }
+
+    .actions {
+      gap: 9px;
+    }
+    .actions :global(.pill) {
+      font-size: clamp(12px, 3.2vw, 15px);
+      padding: 0 clamp(10px, 2.9vw, 22px);
+      gap: 6px;
+      min-height: 48px;
+    }
+    small {
+      font-size: 12px;
+      margin-top: 13px;
+    }
+    .gallery {
+      grid-template-columns: 1fr auto;
+      row-gap: 10px;
+    }
+    .metadata {
+      font-size: 11px;
+      letter-spacing: -0.02em;
+    }
+    .metadata div {
+      display: none;
+    }
+    .count {
+      font-size: 12px;
+    }
+    .reel {
+      grid-area: 2 / 1 / 3 / 3;
+      width: 100%;
+      gap: 8px;
+    }
+    .frames {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      padding: 6px;
+      flex: 1;
+      border-radius: 12px;
+    }
+    .frames button {
+      width: 100%;
+      aspect-ratio: 0.86;
+      border-radius: 5px;
+      min-height: 38px;
+      max-height: 58px;
+    }
+    .frames [aria-pressed="true"] {
+      outline-offset: 1px;
+    }
+  }
+  @media (min-width: 600px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+    .scene :global(img:not([data-alternate])) {
+      width: 128%;
+      left: -28%;
+    }
+    .reticle {
+      left: 67%;
+      width: 76px;
+    }
+    .intro p {
+      max-width: none;
+    }
+    .hero {
+      min-height: auto;
+      row-gap: 52px;
+    }
+    .scene {
+      height: clamp(420px, 66svh, 830px);
+    }
+    .intro {
+      padding-top: clamp(320px, 51svh, 650px);
+    }
+    .metadata {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 13px;
+    }
+    .metadata div {
+      display: flex;
+      margin: 0;
+    }
+  }
+  @media (max-height: 740px) and (max-width: 599px) {
+    .scene {
+      height: clamp(338px, 51svh, 380px);
+    }
+    .intro {
+      padding-top: clamp(244px, 38svh, 284px);
+    }
+  }
+  @media (max-width: 510px) {
+    .reel .round {
+      display: none;
+    }
+  }
+  @media (max-width: 370px) {
+    .actions {
+      align-items: stretch;
+      flex-direction: column;
+    }
+    .metadata {
+      font-size: 10px;
+    }
+    .count {
+      gap: 6px;
+    }
+  }
+</style>

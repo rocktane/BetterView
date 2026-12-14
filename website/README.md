@@ -8,13 +8,13 @@ pnpm install
 pnpm dev
 ```
 
-- `/` : présentation de l’app et simulation interactive sur huit photos WebP distinctes, dont quatre portraits.
+- `/` : galerie de sept images, présentation de l’app et simulation interactive sur huit photos WebP distinctes, dont quatre portraits.
 - `pnpm build` : sortie statique dans `dist/`.
 - `pnpm test` : tests du modèle de sélection, comparaison, suppression et restauration.
 
 La démo reproduit les raccourcis principaux, la sélection par plage ou ⌘/Ctrl-clic, les rafales, la comparaison (quatre vues à la fois), le tri, la protection, l’annulation et l’historique, le zoom et le déplacement synchronisés, les informations au survol, le plein écran, ainsi que le défilement de la pellicule.
 
-Les fichiers et EXIF sont illustratifs. Le zoom 100 % simule un grossissement, pas la résolution d’un RAW. La démo ne mesure pas les performances de l’application native et ne lance ni Finder ni Lightroom. Les modifications sont limitées à la session et le bouton Recommencer les réinitialise.
+La galerie de couverture se parcourt avec les vignettes, les flèches ou un balayage horizontal. Son mode agrandi reste indépendant du tri dans la démo. Les noms de fichiers et EXIF sont illustratifs. Le zoom 100 % simule un grossissement, pas la résolution d’un RAW. La démo ne mesure pas les performances de l’application native et ne lance ni Finder ni Lightroom. Les modifications sont limitées à la session et le bouton Recommencer les réinitialise.
 
 Photographies d’illustration : huit photos Unsplash, servies localement depuis `public/images/`. Les URLs des originaux et des pages de provenance sont consignées dans `photo-sources.json`.
 
@@ -29,7 +29,16 @@ Photographies d’illustration : huit photos Unsplash, servies localement depuis
 | `portrait-3` | [a-view-of-a-mountain-through-some-trees-o9jGHeDzULg](https://unsplash.com/photos/a-view-of-a-mountain-through-some-trees-o9jGHeDzULg)             |
 | `portrait-4` | [misty-mountain-forest-with-a-winding-road-cEjAmTnarso](https://unsplash.com/photos/misty-mountain-forest-with-a-winding-road-cEjAmTnarso)         |
 
-Icône issue des ressources de BetterView.
+Icône issue des ressources de BetterView. Police Geist variable hébergée localement via `@fontsource-variable/geist` (OFL).
+
+Le renard de la couverture est une illustration originale générée avec l’outil intégré ImageGen, exportée en WebP dans `public/images/fox.webp`, `public/images/fox-960.webp` et `public/images/fox-thumb.webp`. Les autres images de la galerie proviennent des photos locales ci-dessus.
+
+<details>
+<summary>Consigne de génération du visuel</summary>
+
+Create a single breathtaking, real-looking wildlife photograph, edge-to-edge widescreen 16:9 horizontal landscape composition, for a photographic portfolio. No typography or graphics at all. An intimate telephoto portrait of a wild red fox in the snow at dusk. On the RIGHT side of the image, the fox is turned to the left, its face in three-quarter profile gazing intently toward the open space at left. The nearer amber eye with a crisp natural catchlight is at x 73%, y 45%. Both ears entirely in frame with ample margin above them, its black nose at x 58%, shoulders extending off the bottom right corner. Rich, vibrant copper-orange fur, long fine whiskers, some tiny snow crystals clinging to fur and nose, cream white under its muzzle, fine sunlit strands on its ears. A soft shaft of warm light from top right catches its face. A few subtle falling snowflakes, out of focus in foreground and background. Deep moody cool dark blue-grey evergreen forest rendered as velvety soft natural bokeh, an atmospheric blue grey gradation, slightly lighter behind the fox's silhouette. The entire left half is quiet, blurred deep shadow, no foreground elements, no branches. Slight snow haze near bottom edge. Strong cinematic contrast, authentic dramatic nature magazine still shot on a 400mm f/2.8, photographic detail, razor sharp eye, subtle film grain. No watermark, no frame, no collage, no text, no interface.
+
+</details>
 
 Images : miniatures de 240 px et aperçus responsifs de 320, 640, 960 et 1400 px chargés paresseusement. Les fichiers haute résolution (jusqu’à 4000 × 6000 px, WebP qualité 92) ne sont chargés que lors du zoom. Sources : `photo-sources.json`. Pincement du trackpad (Ctrl + wheel et gestes Safari) et déplacement borné aux dimensions réelles de chaque photo.
 
@@ -53,7 +62,7 @@ Le JavaScript calcule les dimensions de scène et des images. En comparaison tac
 
 ## Vérification reproductible
 
-`pnpm test` exécute les 18 tests purs du modèle et de la géométrie.
+`pnpm test` exécute les 19 tests purs du modèle et de la géométrie.
 La suite navigateur utilise Playwright Chromium, installé une fois avec
 `pnpm exec playwright install chromium`. Elle démarre et arrête elle-même
 Astro preview sur le port 4397, qui doit être libre :
@@ -67,7 +76,7 @@ pnpm build # remettre dist dans son état racine habituel
 pnpm format:check
 ```
 
-Les 11 scénarios navigateur couvrent les sélections disjointes et plages,
+Les 26 scénarios navigateur couvrent la galerie, la synchronisation du cadre de mise au point sous réseau lent, les clics rapides, le défilement des liens internes, le menu mobile, la FAQ, les sélections disjointes et plages,
 les coches au clavier, les annonces, la suppression et restauration en
 comparaison, Espace et A, les ratios et resize, les actions tactiles à 320 px,
 les limites du pan et les gestes synthétiques, les nœuds persistants,
@@ -82,8 +91,7 @@ ni VoiceOver/NVDA, ni les performances mémoire ou en réseau limité.
 Les gestes Safari sont des événements synthétiques. Les images HD ne sont
 retenues par le code que pendant leur décodage ; le cache et les buffers du
 navigateur restent sous son contrôle. Voir `REVIEW-FOLLOWUP.md` pour les 23
-points de la revue et leur preuve. Le lien Installer est conservé à la
-demande de Yohan, la release étant attendue.
+points de la revue et leur preuve. Le téléchargement renvoie à la dernière version publiée sur GitHub.
 
 ## Mesure d’audience
 

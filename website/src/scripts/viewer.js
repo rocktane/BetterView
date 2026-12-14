@@ -23,8 +23,21 @@ function loadFull(photo) {
   loading.set(photo.src, promise);
   return promise;
 }
-const visibleViewers = new Set();
-let activeViewer = null;
+// Read visibility at keydown so the first shortcut works even in the same
+// frame as a jump to #essayer, before an IntersectionObserver would fire.
+const viewers = [
+  ...document.querySelectorAll('[data-interactive="true"][data-viewer]'),
+];
+function keyboardViewer() {
+  const visible = viewers.filter((viewer) => {
+    const { top, bottom } = viewer.getBoundingClientRect();
+    return top < innerHeight && bottom > 0;
+  });
+  return (
+    visible.find((viewer) => viewer.contains(document.activeElement)) ||
+    visible[0]
+  );
+}
 for (const root of document.querySelectorAll("[data-viewer]")) {
   const interactive = root.dataset.interactive === "true",
     model = new Library(
@@ -45,28 +58,17 @@ for (const root of document.querySelectorAll("[data-viewer]")) {
     stage = root.querySelector("[data-stage]"),
     strip = root.querySelector("[data-thumbnails]"),
     film = root.querySelector("[data-film]");
+  const fullscreenButton = root.querySelector('[data-action="fullscreen"]');
+  if (fullscreenButton) {
+    fullscreenButton.hidden = !document.fullscreenEnabled;
+    fullscreenButton.setAttribute("aria-pressed", "false");
+  }
   function initialComparison() {
     if (root.dataset.comparison !== "true") return;
     model.selected = new Set(model.photos.slice(0, 3).map((p) => p.id));
     model.compare();
   }
   initialComparison();
-  if (interactive) {
-    new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        visibleViewers.add(root);
-        activeViewer ??= root;
-      } else {
-        visibleViewers.delete(root);
-        if (activeViewer === root)
-          activeViewer = visibleViewers.values().next().value || null;
-      }
-    }).observe(root);
-    for (const event of ["pointerdown", "focusin"])
-      root.addEventListener(event, () => {
-        if (visibleViewers.has(root)) activeViewer = root;
-      });
-  }
   let zoom = 1,
     af = false,
     afCentered = false,
@@ -588,7 +590,9 @@ for (const root of document.querySelectorAll("[data-viewer]")) {
         history();
         return;
       case "reset":
-        say("");
+        say("Démo réinitialisée");
+        info = true;
+        afCentered = false;
         model.reset();
         initialComparison();
         zoom = 1;
@@ -649,7 +653,7 @@ for (const root of document.querySelectorAll("[data-viewer]")) {
   document.addEventListener("keydown", (e) => {
     if (
       !interactive ||
-      activeViewer !== root ||
+      keyboardViewer() !== root ||
       document.querySelector("dialog[open]") ||
       e.defaultPrevented ||
       e.target.closest(
@@ -832,6 +836,11 @@ for (const root of document.querySelectorAll("[data-viewer]")) {
   }
 
   document.addEventListener("fullscreenchange", () => {
+    if (fullscreenButton)
+      fullscreenButton.setAttribute(
+        "aria-pressed",
+        String(document.fullscreenElement === root),
+      );
     layoutStage();
     transform();
   });
