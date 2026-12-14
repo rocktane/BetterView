@@ -41,7 +41,7 @@ Les deux versions de `project.yml` doivent correspondre au tag demandé. Les fic
 
 ## DMG
 
-`scripts/make-dmg.sh` emballe l'app dans `BetterView.dmg` avec [dmgbuild](https://dmgbuild.readthedocs.io), installé à une version fixe dans `build/dmg/venv`. dmgbuild écrit lui-même la mise en page de la fenêtre Finder, sans piloter le Finder, ce qui fonctionne aussi sur le runner CI. La fenêtre, la position des icônes et le lien vers `/Applications` sont dans `Resources/DMG/settings.py` ; le fond est `Resources/DMG/background.svg`, rendu en `background.png` et `background@2x.png`. Si les positions changent, modifier le SVG et les PNG en même temps.
+`scripts/make-dmg.sh` emballe l'app dans `BetterView.dmg` avec [dmgbuild](https://dmgbuild.readthedocs.io), installé dans `build/dmg/venv` depuis `Resources/DMG/requirements.txt` (versions et empreintes SHA-256 fixées). Ce code tiers ne reçoit jamais la clé `SPARKLE_PRIVATE_KEY`. dmgbuild écrit lui-même la mise en page de la fenêtre Finder, sans piloter le Finder, ce qui fonctionne aussi sur le runner CI. La fenêtre, la position des icônes et le lien vers `/Applications` sont dans `Resources/DMG/settings.py` ; le fond est `Resources/DMG/background.svg`, rendu en `background.png` et `background@2x.png`. Si les positions changent, modifier le SVG et les PNG en même temps.
 
 Le DMG porte un nom sans version pour que le site puisse pointer vers `https://github.com/rocktane/BetterView/releases/latest/download/BetterView.dmg`. Il n'est pas référencé par l'appcast : Sparkle et Homebrew utilisent le ZIP.
 
