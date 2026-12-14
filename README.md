@@ -16,11 +16,11 @@ Il faut macOS 14 ou plus récent, sur Mac Intel ou Apple Silicon.
 
 La distribution Homebrew est préparée dans [docs/HOMEBREW.md](docs/HOMEBREW.md) et sera disponible après la première release universelle.
 
-Télécharger le ZIP depuis les [releases GitHub](https://github.com/rocktane/BetterView/releases/latest), le décompresser et déplacer BetterView dans `/Applications`.
+Télécharger [BetterView.dmg](https://github.com/rocktane/BetterView/releases/latest/download/BetterView.dmg), l'ouvrir et faire glisser BetterView sur le dossier Applications. Le ZIP de chaque version reste disponible dans les [releases GitHub](https://github.com/rocktane/BetterView/releases/latest).
 
 L'app n'a pas de certificat Apple et n'est pas notarisée. Au premier lancement, macOS peut refuser de l'ouvrir : après cette tentative, aller dans **Réglages Système > Confidentialité et sécurité > Ouvrir quand même**, puis confirmer.
 
-Si macOS indique que l'app est endommagée et ne propose pas cette option, après avoir vérifié que le ZIP provient bien des releases de ce dépôt, retirer uniquement la quarantaine de BetterView depuis Terminal :
+Si macOS indique que l'app est endommagée et ne propose pas cette option, après avoir vérifié que le DMG ou le ZIP provient bien des releases de ce dépôt, retirer uniquement la quarantaine de BetterView depuis Terminal :
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/BetterView.app

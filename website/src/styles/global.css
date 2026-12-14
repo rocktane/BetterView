@@ -119,6 +119,10 @@ h1 {
   font-size: 11px;
   margin: 10px 0 22px;
 }
+.hero small a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .try-button {
   border: 1px solid #657e9b;
   border-radius: 7px;
