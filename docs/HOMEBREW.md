@@ -1,6 +1,6 @@
 # Distribution Homebrew
 
-BetterView utilise le tap `rocktane/homebrew-tap`, comme BetterBattery. Une fois la première release universelle publiée et le workflow Homebrew intégré sur `main` :
+BetterView utilise le tap `rocktane/homebrew-tap`, comme BetterBattery :
 
 ```sh
 brew install --cask rocktane/tap/betterview
@@ -22,6 +22,6 @@ Pour reprendre un échec de mise à jour du tap après publication : lancer **Ac
 
 Homebrew ne remplace pas la notarisation Apple : la signature ad hoc actuelle ne lève pas Gatekeeper. Les mises à jour proposées dans l'app par Sparkle et celles proposées par Homebrew restent deux chemins de mise à jour ; le cask ne déclare pas `auto_updates`, afin que `brew upgrade --cask` continue de proposer les nouvelles versions.
 
-## État initial
+## Architectures
 
-La chaîne nécessite l'intégration du travail Sparkle et une première release publique avant que la commande d'installation fonctionne. Le workflow refuse une archive ne contenant pas à la fois `arm64` et `x86_64` ; la vérification des architectures prouve leur présence, pas le fonctionnement de l'app sur un vrai Mac Intel.
+Le workflow refuse une archive ne contenant pas à la fois `arm64` et `x86_64` ; la vérification des architectures prouve leur présence, pas le fonctionnement de l'app sur un vrai Mac Intel.
