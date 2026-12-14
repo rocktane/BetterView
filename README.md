@@ -1,22 +1,27 @@
 # BetterView
 
-Visionneuse RAW pour macOS, faite pour trier des photos le plus vite possible.
+Visionneuse RAW pour macOS, faite pour trier des photos le plus vite possible. Elle ouvre aussi les formats d'image courants : JPEG, PNG, TIFF, HEIC/HEIF, WebP, AVIF, JPEG XL, BMP et JPEG 2000.
 
 - Passage d'une photo à l'autre en moins d'une milliseconde quand la photo est préparée.
 - Suppression en une touche, vers la corbeille, annulable avec ⌘Z ; historique des suppressions du dossier avec aperçu (⌘Y).
 - Une fenêtre qui prend la forme de chaque photo, sans bordure ni barre de titre : on ne voit que la photo.
 - Au survol de la photo : boutons de fenêtre, nom, EXIF (ISO, vitesse, ouverture, focale), date et position dans le dossier.
 - Une pellicule flottante (le *filmstrip* de Lightroom), détachée de la fenêtre avec détection des rafales.
-- Un clic droit sur la photo ou une vignette pour l'envoyer dans Lightroom ou l'app choisie dans les réglages.
+- Un clic droit sur la photo ou une vignette pour la faire pivoter, la marquer à revoir, ou l'envoyer dans Lightroom ou l'app choisie dans les réglages.
+- Des raccourcis clavier modifiables dans Réglages > Raccourcis.
 - Aucun catalogue : un dossier, des photos. Mises à jour intégrées avec Sparkle.
 
 ## Installation
 
-Il faut macOS 14 ou plus récent, sur Mac Intel ou Apple Silicon.
+Il faut macOS 14 ou plus récent, sur Mac Intel ou Apple Silicon. L'app est fournie compilée : Xcode n'est nécessaire que pour la construire soi-même depuis les sources.
 
-La distribution Homebrew est préparée dans [docs/HOMEBREW.md](docs/HOMEBREW.md) et sera disponible après la première release universelle.
+Avec Homebrew :
 
-Télécharger [BetterView.dmg](https://github.com/rocktane/BetterView/releases/latest/download/BetterView.dmg), l'ouvrir et faire glisser BetterView sur le dossier Applications. Le ZIP de chaque version reste disponible dans les [releases GitHub](https://github.com/rocktane/BetterView/releases/latest).
+```sh
+brew install --cask rocktane/tap/betterview
+```
+
+Ou télécharger [BetterView.dmg](https://github.com/rocktane/BetterView/releases/latest/download/BetterView.dmg), l'ouvrir et faire glisser BetterView sur le dossier Applications. Le ZIP de chaque version reste disponible dans les [releases GitHub](https://github.com/rocktane/BetterView/releases/latest).
 
 L'app n'a pas de certificat Apple et n'est pas notarisée. Au premier lancement, macOS peut refuser de l'ouvrir : après cette tentative, aller dans **Réglages Système > Confidentialité et sécurité > Ouvrir quand même**, puis confirmer.
 
@@ -28,15 +33,17 @@ xattr -dr com.apple.quarantine /Applications/BetterView.app
 
 Les mises à jour suivantes sont proposées dans l'app par Sparkle. Le menu **BetterView > Rechercher les mises à jour…** permet aussi de vérifier manuellement. Sparkle demande l'autorisation d'activer les vérifications automatiques. Les archives sont authentifiées par une signature Sparkle Ed25519, indépendante d'un certificat Apple.
 
+Pour en faire l'app par défaut des RAW : Réglages (⌘,) > Général > Ouvrir les RAW avec BetterView.
+
 ### Construire depuis les sources
 
-Il faut Xcode et `xcodegen` (`brew install xcodegen`). Le projet Xcode n'est pas versionné : il est généré depuis `project.yml`. Sparkle est téléchargé automatiquement via Swift Package Manager.
+Pour les développeurs uniquement. Il faut Xcode et `xcodegen` (`brew install xcodegen`). Le projet Xcode n'est pas versionné : il est généré depuis `project.yml`. Sparkle est téléchargé automatiquement via Swift Package Manager.
 
 ```sh
 scripts/install.sh
 ```
 
-L'app est copiée dans `/Applications`. Pour en faire l'app par défaut des RAW : Réglages (⌘,) > Général.
+L'app est copiée dans `/Applications`.
 
 ## Sélection
 
@@ -50,8 +57,6 @@ La pellicule montre les photos du dossier, la photo courante au milieu ; clic po
 
 Une photo protégée porte un cadenas et refuse la suppression. Le marqueur « Aperçu » signale le JPEG embarqué, remplacé par le rendu RAW dès qu'il est prêt.
 
-La procédure de publication et la gestion de la clé Sparkle sont décrites dans [docs/RELEASING.md](docs/RELEASING.md).
-
 ## Développement
 
 ```sh
@@ -64,6 +69,8 @@ Mesures sur de vrais fichiers, sans jamais toucher au dossier (build Release) : 
 L'icône : `Resources/AppIcon.svg` (+ variantes 16 et 32 px) ; `scripts/make-icon.sh` génère l'asset catalog (`brew install librsvg`).
 
 Architecture, décisions et résultats mesurés : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+La procédure de publication et la gestion de la clé Sparkle sont décrites dans [docs/RELEASING.md](docs/RELEASING.md), la distribution Homebrew dans [docs/HOMEBREW.md](docs/HOMEBREW.md).
 
 ## Site web
 
